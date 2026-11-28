@@ -62,6 +62,11 @@
 			<companionExt>PAL</companionExt>
 		</format>
 	</platform>
+	<platform name="Amstrad plus" href="https://en.wikipedia.org/wiki/Amstrad_CPC#The_plus_range">
+		<format>
+			<ext skip="uwp">SCR</ext>
+		</format>
+	</platform>
 	<platform name="Apple II" href="https://en.wikipedia.org/wiki/Apple_II">
 		<format name="High Resolution" width="280" height="192" colors="2"><ext>HGR</ext></format>
 		<format name="Sprites" colors="2"><ext>SPR</ext></format>

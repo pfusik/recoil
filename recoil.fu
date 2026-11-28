@@ -55,6 +55,9 @@ enum RECOILResolution
 	Amstrad1x1,
 	Amstrad2x1,
 	Amstrad1x2,
+	AmstradPlus1x1,
+	AmstradPlus2x1,
+	AmstradPlus1x2,
 	AppleII1x1,
 	AppleIIe1x2,
 	AppleIIGS1x1,
@@ -4879,6 +4882,7 @@ public class RECOIL
 		case RECOILResolution.Amiga2x1:
 		case RECOILResolution.AmigaHame2x1:
 		case RECOILResolution.Amstrad2x1:
+		case RECOILResolution.AmstradPlus2x1:
 		case RECOILResolution.Tt2x1:
 		case RECOILResolution.Falcon2x1:
 		case RECOILResolution.Bbc2x1:
@@ -5814,9 +5818,9 @@ public class RECOIL
 		}
 	}
 
-	bool DecodeAmstradMode2!(byte[] content, int contentOffset, int width, int height, bool overscan)
+	bool DecodeAmstradMode2!(byte[] content, int contentOffset, int width, int height, RECOILResolution resolution, bool overscan)
 	{
-		SetSize(width, height << 1, RECOILResolution.Amstrad1x2);
+		SetSize(width, height << 1, resolution);
 		for (int y = 0; y < height; y++)
 			DecodeAmstradMode2Line(content, contentOffset + GetAmstradLineOffset(y, width >> 3, overscan), y);
 		return true;
@@ -5829,7 +5833,7 @@ public class RECOIL
 			return false;
 		ContentPalette[0] = 0;
 		ContentPalette[1] = 0xffffff;
-		return DecodeAmstradMode2(content, contentOffset, 512, 256, false);
+		return DecodeAmstradMode2(content, contentOffset, 512, 256, RECOILResolution.Amstrad1x2, false);
 	}
 
 	const int[32] AmstradPalette = {
@@ -5965,6 +5969,25 @@ public class RECOIL
 		return true;
 	}
 
+	bool SetAmstradPlusPalette!(byte[] content, int contentOffset, int count)
+	{
+		for (int i = 0; i < count; i++) {
+			int g = content[contentOffset + (i << 1) + 1];
+			if (g > 15) {
+				ContentPalette.Fill(0, i, count - i);
+				for (; i < count; i++) {
+					if (content[contentOffset + (i << 1)] != 0xff || content[contentOffset + (i << 1) + 1] != 0xff)
+						return false;
+				}
+				break;
+			}
+			int rb = content[contentOffset + (i << 1)];
+			int rgb = rb >> 4 << 16 | g << 8 | (rb & 0xf);
+			ContentPalette[i] = rgb * 0x11;
+		}
+		return true;
+	}
+
 	static int GetAmstradMode0Index(int x, int b)
 	{
 		// 0b00221133
@@ -5983,6 +6006,14 @@ public class RECOIL
 		}
 	}
 
+	bool DecodeAmstradMode0!(byte[] content, int contentOffset, int width, int height, RECOILResolution resolution, bool overscan)
+	{
+		SetSize(width, height, resolution);
+		for (int y = 0; y < height; y++)
+			DecodeAmstradMode0Line(content, contentOffset + GetAmstradLineOffset(y, width >> 2, overscan), y);
+		return true;
+	}
+
 	static int GetAmstradMode1Index(int x, int b)
 	{
 		b >>= ~x & 3;
@@ -5993,6 +6024,14 @@ public class RECOIL
 	{
 		for (int x = 0; x < Width; x++)
 			Pixels[y * Width + x] = ContentPalette[GetAmstradMode1Index(x, content[lineOffset + (x >> 2)])];
+	}
+
+	bool DecodeAmstradMode1!(byte[] content, int contentOffset, int width, int height, RECOILResolution resolution, bool overscan)
+	{
+		SetSize(width, height, resolution);
+		for (int y = 0; y < height; y++)
+			DecodeAmstradMode1Line(content, contentOffset + GetAmstradLineOffset(y, width >> 2, overscan), y);
+		return true;
 	}
 
 	bool DecodeAmstradScrPk!(byte[] content, int contentOffset, int contentLength, byte[]! unpacked, int width, int height)
@@ -6045,14 +6084,9 @@ public class RECOIL
 					break;
 				case 'V':
 					if (UnpackConvImgCpc(content, contentOffset + 4, contentLength, unpacked, 31936)
-					 && unpacked[0x600] == 0) {
-						if (!SetAmstradFirmwarePalette(unpacked, 0x601, 16))
-							return false;
-						SetSize(384, 272, RECOILResolution.Amstrad2x1);
-						for (int y = 0; y < 272; y++)
-							DecodeAmstradMode0Line(unpacked, GetAmstradLineOffset(y, 96, true), y);
-						return true;
-					}
+					 && unpacked[0x600] == 0)
+						return SetAmstradFirmwarePalette(unpacked, 0x601, 16)
+							&& DecodeAmstradMode0(unpacked, 0, 384, 272, RECOILResolution.Amstrad2x1, true);
 					break;
 				default:
 					break;
@@ -6069,22 +6103,41 @@ public class RECOIL
 		if (mode < 0) {
 			int paletteOffset = contentOffset + (width == 384 ? 0x600 : 0x17d0);
 			mode = content[paletteOffset];
-			if (mode > 4 || !SetAmstradFirmwarePalette(content, paletteOffset + 1, 1 << (4 >> (mode % 3))))
+			switch (mode) {
+			case 0:
+			case 3:
+				if (!SetAmstradFirmwarePalette(content, paletteOffset + 1, 16))
+					return false;
+				break;
+			case 1:
+			case 4:
+				if (!SetAmstradFirmwarePalette(content, paletteOffset + 1, 4))
+					return false;
+				break;
+			case 2:
+				if (!SetAmstradFirmwarePalette(content, paletteOffset + 1, 2))
+					return false;
+				break;
+			case 0x8c:
+				return SetAmstradPlusPalette(content, paletteOffset + 1, 16)
+					&& DecodeAmstradMode0(content, contentOffset, width, height, RECOILResolution.AmstradPlus2x1, overscan);
+			case 0x8d:
+				return SetAmstradPlusPalette(content, paletteOffset + 1, 4)
+					&& DecodeAmstradMode1(content, contentOffset, width, height, RECOILResolution.AmstradPlus1x1, overscan);
+			case 0x8e:
+				return SetAmstradPlusPalette(content, paletteOffset + 1, 2)
+					&& DecodeAmstradMode2(content, contentOffset, width << 1, height, RECOILResolution.AmstradPlus1x2, overscan);
+			default:
 				return false;
+			}
 		}
 		switch (mode) {
 		case 0:
-			SetSize(width, height, RECOILResolution.Amstrad2x1);
-			for (int y = 0; y < height; y++)
-				DecodeAmstradMode0Line(content, contentOffset + GetAmstradLineOffset(y, width >> 2, overscan), y);
-			return true;
+			return DecodeAmstradMode0(content, contentOffset, width, height, RECOILResolution.Amstrad2x1, overscan);
 		case 1:
-			SetSize(width, height, RECOILResolution.Amstrad1x1);
-			for (int y = 0; y < height; y++)
-				DecodeAmstradMode1Line(content, contentOffset + GetAmstradLineOffset(y, width >> 2, overscan), y);
-			return true;
+			return DecodeAmstradMode1(content, contentOffset, width, height, RECOILResolution.Amstrad1x1, overscan);
 		case 2:
-			return DecodeAmstradMode2(content, contentOffset, width << 1, height, overscan);
+			return DecodeAmstradMode2(content, contentOffset, width << 1, height, RECOILResolution.Amstrad1x2, overscan);
 		case 3:
 			SetSize(width, height, RECOILResolution.Amstrad1x1);
 			for (int y = 0; y < height; y += 2) {
@@ -22691,6 +22744,10 @@ public class RECOIL
 		case RECOILResolution.Amstrad2x1:
 		case RECOILResolution.Amstrad1x2:
 			return "Amstrad CPC";
+		case RECOILResolution.AmstradPlus1x1:
+		case RECOILResolution.AmstradPlus2x1:
+		case RECOILResolution.AmstradPlus1x2:
+			return "Amstrad plus";
 		case RECOILResolution.AppleII1x1:
 			return "Apple II";
 		case RECOILResolution.AppleIIe1x2:
@@ -22827,6 +22884,7 @@ public class RECOIL
 		case RECOILResolution.Amiga2x1:
 		case RECOILResolution.AmigaHame2x1:
 		case RECOILResolution.Amstrad2x1:
+		case RECOILResolution.AmstradPlus2x1:
 		case RECOILResolution.Xe2x1:
 		case RECOILResolution.Xe2x2:
 		case RECOILResolution.Vbxe2x1:
@@ -22863,6 +22921,7 @@ public class RECOIL
 		switch (Resolution) {
 		case RECOILResolution.Amiga1x2:
 		case RECOILResolution.Amstrad1x2:
+		case RECOILResolution.AmstradPlus1x2:
 		case RECOILResolution.AppleIIe1x2:
 		case RECOILResolution.AppleIIGS1x2:
 		case RECOILResolution.Xe2x2:
@@ -22915,10 +22974,13 @@ public class RECOIL
 		switch (Resolution) {
 		case RECOILResolution.Amstrad1x1:
 		case RECOILResolution.Amstrad2x1:
+		case RECOILResolution.AmstradPlus1x1:
+		case RECOILResolution.AmstradPlus2x1:
 			// https://www.cpcwiki.eu/index.php/Gate_Array
 			return Ntsc ? NtscTvYPixelsPerMeter * 8000 / (NtscSquareDotClock / 1000)
 				: PalTvYPixelsPerMeter * 8000 / (PalSquareDotClock / 1000);
 		case RECOILResolution.Amstrad1x2:
+		case RECOILResolution.AmstradPlus1x2:
 			// https://www.cpcwiki.eu/index.php/Gate_Array
 			return Ntsc ? NtscTvYPixelsPerMeter * 16000 / (NtscSquareDotClock / 1000)
 				: PalTvYPixelsPerMeter * 16000 / (PalSquareDotClock / 1000);
@@ -23033,8 +23095,11 @@ public class RECOIL
 		switch (Resolution) {
 		case RECOILResolution.Amstrad1x1:
 		case RECOILResolution.Amstrad2x1:
+		case RECOILResolution.AmstradPlus1x1:
+		case RECOILResolution.AmstradPlus2x1:
 			return Ntsc ? NtscTvYPixelsPerMeter / 2 : PalTvYPixelsPerMeter / 2;
 		case RECOILResolution.Amstrad1x2:
+		case RECOILResolution.AmstradPlus1x2:
 			return Ntsc ? NtscTvYPixelsPerMeter : PalTvYPixelsPerMeter;
 		case RECOILResolution.AppleII1x1:
 			return Ntsc ? NtscTvYPixelsPerMeter / 2 : PalTvYPixelsPerMeter / 2;
