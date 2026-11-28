@@ -63,7 +63,7 @@
 		</format>
 	</platform>
 	<platform name="Amstrad plus" href="https://en.wikipedia.org/wiki/Amstrad_CPC#The_plus_range">
-		<format>
+		<format maxWidth="768" maxHeight="272">
 			<ext skip="uwp">SCR</ext>
 		</format>
 	</platform>

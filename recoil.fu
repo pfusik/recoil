@@ -6083,10 +6083,21 @@ public class RECOIL
 						return true;
 					break;
 				case 'V':
-					if (UnpackConvImgCpc(content, contentOffset + 4, contentLength, unpacked, 31936)
-					 && unpacked[0x600] == 0)
-						return SetAmstradFirmwarePalette(unpacked, 0x601, 16)
-							&& DecodeAmstradMode0(unpacked, 0, 384, 272, RECOILResolution.Amstrad2x1, true);
+					if (UnpackConvImgCpc(content, contentOffset + 4, contentLength, unpacked, 31936)) {
+						switch (unpacked[0x600]) {
+						case 0:
+							return SetAmstradFirmwarePalette(unpacked, 0x601, 16)
+								&& DecodeAmstradMode0(unpacked, 0, 384, 272, RECOILResolution.Amstrad2x1, true);
+						case 1:
+							return SetAmstradFirmwarePalette(unpacked, 0x601, 4)
+								&& DecodeAmstradMode1(unpacked, 0, 384, 272, RECOILResolution.Amstrad1x1, true);
+						case 2:
+							return SetAmstradFirmwarePalette(unpacked, 0x601, 2)
+								&& DecodeAmstradMode2(unpacked, 0, 768, 272, RECOILResolution.Amstrad1x2, true);
+						default:
+							return false;
+						}
+					}
 					break;
 				default:
 					break;
