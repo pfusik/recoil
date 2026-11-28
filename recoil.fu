@@ -6051,6 +6051,36 @@ public class RECOIL
 		return true;
 	}
 
+	bool DecodeAmstradScrPk2!(byte[] content, int contentOffset, int contentLength, byte[]! unpacked, int unpackedLength, int width, int height)
+	{
+		if (!UnpackConvImgCpc(content, contentOffset + 4, contentLength, unpacked, unpackedLength))
+			return false;
+		bool overscan = width == 384;
+		int paletteOffset = overscan ? 0x600 : 0x17d0;
+		switch (unpacked[paletteOffset]) {
+		case 0:
+			return SetAmstradFirmwarePalette(unpacked, paletteOffset + 1, 16)
+				&& DecodeAmstradMode0(unpacked, 0, width, height, RECOILResolution.Amstrad2x1, overscan);
+		case 1:
+			return SetAmstradFirmwarePalette(unpacked, paletteOffset + 1, 4)
+				&& DecodeAmstradMode1(unpacked, 0, width, height, RECOILResolution.Amstrad1x1, overscan);
+		case 2:
+			return SetAmstradFirmwarePalette(unpacked, paletteOffset + 1, 2)
+				&& DecodeAmstradMode2(unpacked, 0, width << 1, height, RECOILResolution.Amstrad1x2, overscan);
+		case 0x8c:
+			return SetAmstradPlusPalette(unpacked, paletteOffset + 1, 16)
+				&& DecodeAmstradMode0(unpacked, 0, width, height, RECOILResolution.AmstradPlus2x1, overscan);
+		case 0x8d:
+			return SetAmstradPlusPalette(unpacked, paletteOffset + 1, 4)
+				&& DecodeAmstradMode1(unpacked, 0, width, height, RECOILResolution.AmstradPlus1x1, overscan);
+		case 0x8e:
+			return SetAmstradPlusPalette(unpacked, paletteOffset + 1, 2)
+				&& DecodeAmstradMode2(unpacked, 0, width << 1, height, RECOILResolution.AmstradPlus1x2, overscan);
+		default:
+			return false;
+		}
+	}
+
 	static int Pack4Chars(string s)
 		=> s[0] | s[1] << 8 | s[2] << 16 | s[3] << 24;
 
@@ -6086,30 +6116,16 @@ public class RECOIL
 				break;
 			case Pack4Chars("PKVL"):
 			case Pack4Chars("PKVP"):
-				if (UnpackConvImgCpc(content, contentOffset + 4, contentLength, unpacked, 31936)) {
-					switch (unpacked[0x600]) {
-					case 0:
-						return SetAmstradFirmwarePalette(unpacked, 0x601, 16)
-							&& DecodeAmstradMode0(unpacked, 0, 384, 272, RECOILResolution.Amstrad2x1, true);
-					case 1:
-						return SetAmstradFirmwarePalette(unpacked, 0x601, 4)
-							&& DecodeAmstradMode1(unpacked, 0, 384, 272, RECOILResolution.Amstrad1x1, true);
-					case 2:
-						return SetAmstradFirmwarePalette(unpacked, 0x601, 2)
-							&& DecodeAmstradMode2(unpacked, 0, 768, 272, RECOILResolution.Amstrad1x2, true);
-					case 0x8c:
-						return SetAmstradPlusPalette(unpacked, 0x601, 16)
-							&& DecodeAmstradMode0(unpacked, 0, 384, 272, RECOILResolution.AmstradPlus2x1, true);
-					case 0x8d:
-						return SetAmstradPlusPalette(unpacked, 0x601, 4)
-							&& DecodeAmstradMode1(unpacked, 0, 384, 272, RECOILResolution.AmstradPlus1x1, true);
-					case 0x8e:
-						return SetAmstradPlusPalette(unpacked, 0x601, 2)
-							&& DecodeAmstradMode2(unpacked, 0, 768, 272, RECOILResolution.AmstradPlus1x2, true);
-					default:
-						return false;
-					}
-				}
+				if (DecodeAmstradScrPk2(content, contentOffset, contentLength, unpacked, 31936, 384, 272))
+					return true;
+				break;
+			case Pack4Chars("PKSP"):
+				if (DecodeAmstradScrPk2(content, contentOffset, contentLength, unpacked, 16336, 320, 200))
+					return true;
+				break;
+			case Pack4Chars("PKUP"):
+				if (DecodeAmstradScrPk2(content, contentOffset, contentLength, unpacked, 15872, 256, 192))
+					return true;
 				break;
 			default:
 				break;
