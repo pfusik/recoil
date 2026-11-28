@@ -6051,6 +6051,9 @@ public class RECOIL
 		return true;
 	}
 
+	static int Pack4Chars(string s)
+		=> s[0] | s[1] << 8 | s[2] << 16 | s[3] << 24;
+
 	bool DecodeAmstradScr!(string filename, byte[] content, int contentLength)
 	{
 		byte[31936] unpacked;
@@ -6072,36 +6075,44 @@ public class RECOIL
 			overscan = true;
 			break;
 		default:
-			if (content[contentOffset] == 'P' && content[contentOffset + 1] == 'K' && content[contentOffset + 3] == 'L') {
-				switch (content[contentOffset + 2]) {
-				case 'S':
-					if (DecodeAmstradScrPk(content, contentOffset, contentLength, unpacked, 320, 200))
-						return true;
-					break;
-				case 'U':
-					if (DecodeAmstradScrPk(content, contentOffset, contentLength, unpacked, 256, 192))
-						return true;
-					break;
-				case 'V':
-					if (UnpackConvImgCpc(content, contentOffset + 4, contentLength, unpacked, 31936)) {
-						switch (unpacked[0x600]) {
-						case 0:
-							return SetAmstradFirmwarePalette(unpacked, 0x601, 16)
-								&& DecodeAmstradMode0(unpacked, 0, 384, 272, RECOILResolution.Amstrad2x1, true);
-						case 1:
-							return SetAmstradFirmwarePalette(unpacked, 0x601, 4)
-								&& DecodeAmstradMode1(unpacked, 0, 384, 272, RECOILResolution.Amstrad1x1, true);
-						case 2:
-							return SetAmstradFirmwarePalette(unpacked, 0x601, 2)
-								&& DecodeAmstradMode2(unpacked, 0, 768, 272, RECOILResolution.Amstrad1x2, true);
-						default:
-							return false;
-						}
+			switch (Get32LittleEndian(content, contentOffset)) {
+			case Pack4Chars("PKSL"):
+				if (DecodeAmstradScrPk(content, contentOffset, contentLength, unpacked, 320, 200))
+					return true;
+				break;
+			case Pack4Chars("PKUL"):
+				if (DecodeAmstradScrPk(content, contentOffset, contentLength, unpacked, 256, 192))
+					return true;
+				break;
+			case Pack4Chars("PKVL"):
+			case Pack4Chars("PKVP"):
+				if (UnpackConvImgCpc(content, contentOffset + 4, contentLength, unpacked, 31936)) {
+					switch (unpacked[0x600]) {
+					case 0:
+						return SetAmstradFirmwarePalette(unpacked, 0x601, 16)
+							&& DecodeAmstradMode0(unpacked, 0, 384, 272, RECOILResolution.Amstrad2x1, true);
+					case 1:
+						return SetAmstradFirmwarePalette(unpacked, 0x601, 4)
+							&& DecodeAmstradMode1(unpacked, 0, 384, 272, RECOILResolution.Amstrad1x1, true);
+					case 2:
+						return SetAmstradFirmwarePalette(unpacked, 0x601, 2)
+							&& DecodeAmstradMode2(unpacked, 0, 768, 272, RECOILResolution.Amstrad1x2, true);
+					case 0x8c:
+						return SetAmstradPlusPalette(unpacked, 0x601, 16)
+							&& DecodeAmstradMode0(unpacked, 0, 384, 272, RECOILResolution.AmstradPlus2x1, true);
+					case 0x8d:
+						return SetAmstradPlusPalette(unpacked, 0x601, 4)
+							&& DecodeAmstradMode1(unpacked, 0, 384, 272, RECOILResolution.AmstradPlus1x1, true);
+					case 0x8e:
+						return SetAmstradPlusPalette(unpacked, 0x601, 2)
+							&& DecodeAmstradMode2(unpacked, 0, 768, 272, RECOILResolution.AmstradPlus1x2, true);
+					default:
+						return false;
 					}
-					break;
-				default:
-					break;
 				}
+				break;
+			default:
+				break;
 			}
 			if (!AmstradStream.UnpackFile(content, contentOffset, contentLength, unpacked, 16384))
 				return false;
@@ -9877,26 +9888,23 @@ public class RECOIL
 		return true;
 	}
 
-	static int PackPiPlatform(string s)
-		=> s[0] | s[1] << 8 | s[2] << 16 | s[3] << 24;
-
 	static RECOILResolution GetPiPlatform(byte[] content, int contentOffset, bool highPixel)
 	{
 		switch (Get32LittleEndian(content, contentOffset)) {
-		case PackPiPlatform("TOWN"):
+		case Pack4Chars("TOWN"):
 			return RECOILResolution.FmTowns1x1;
-		case PackPiPlatform("PC80"):
+		case Pack4Chars("PC80"):
 			return RECOILResolution.Pc801x2;
-		case PackPiPlatform("PC88"):
+		case Pack4Chars("PC88"):
 			return RECOILResolution.Pc881x2;
-		case PackPiPlatform("PCVA"):
+		case Pack4Chars("PCVA"):
 			return highPixel ? RECOILResolution.Pc881x2 : RECOILResolution.Pc88Va1x1;
-		case PackPiPlatform("MSX1"):
-		case PackPiPlatform("MSX2"):
-		case PackPiPlatform("MSXP"):
-		case PackPiPlatform("MSXR"):
+		case Pack4Chars("MSX1"):
+		case Pack4Chars("MSX2"):
+		case Pack4Chars("MSXP"):
+		case Pack4Chars("MSXR"):
 			return highPixel ? RECOILResolution.Msx21x2 : RECOILResolution.Msx21x1;
-		case PackPiPlatform("X68K"):
+		case Pack4Chars("X68K"):
 			return RECOILResolution.X68K1x1;
 		default:
 			return highPixel ? RECOILResolution.Pc881x2 : RECOILResolution.Pc981x1;
