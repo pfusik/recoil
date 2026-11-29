@@ -5942,7 +5942,8 @@ public class RECOIL
 					return -1;
 				ContentPalette[i] = AmstradPalette[c - 0x40];
 			}
-			return pal[palOffset];
+			int mode = pal[palOffset];
+			return mode > 4 ? -1 : mode;
 		}
 		palLength = ReadCompanionFile(filename, "KIT", "kit", pal, 128 + 32 + 1);
 		// KIT files have a malformed header: 0x1e size instead of 0x20
