@@ -65,6 +65,7 @@
 	<platform name="Amstrad plus" href="https://en.wikipedia.org/wiki/Amstrad_CPC#The_plus_range">
 		<format maxWidth="768" maxHeight="272">
 			<ext skip="uwp">SCR</ext>
+			<companionExt optional="true">KIT</companionExt>
 		</format>
 	</platform>
 	<platform name="Apple II" href="https://en.wikipedia.org/wiki/Apple_II">
