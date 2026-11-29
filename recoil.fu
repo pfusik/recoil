@@ -5871,7 +5871,7 @@ public class RECOIL
 		0x8080ff
 	};
 
-	int SetAmstradPalette!(string filename)
+	int ReadAmstradPaletteFile!(string filename)
 	{
 		byte[128 + 239 + 1] pal;
 		int palLength = ReadCompanionFile(filename, "PAL", "pal", pal, pal.Length);
@@ -5988,6 +5988,28 @@ public class RECOIL
 		return true;
 	}
 
+	bool SetAmstradPalette!(byte[] content, int contentOffset)
+	{
+		switch (content[contentOffset]) {
+		case 0:
+		case 3:
+			return SetAmstradFirmwarePalette(content, contentOffset + 1, 16);
+		case 1:
+		case 4:
+			return SetAmstradFirmwarePalette(content, contentOffset + 1, 4);
+		case 2:
+			return SetAmstradFirmwarePalette(content, contentOffset + 1, 2);
+		case 0x8c:
+			return SetAmstradPlusPalette(content, contentOffset + 1, 16);
+		case 0x8d:
+			return SetAmstradPlusPalette(content, contentOffset + 1, 4);
+		case 0x8e:
+			return SetAmstradPlusPalette(content, contentOffset + 1, 2);
+		default:
+			return false;
+		}
+	}
+
 	static int GetAmstradMode0Index(int x, int b)
 	{
 		// 0b00221133
@@ -6034,6 +6056,55 @@ public class RECOIL
 		return true;
 	}
 
+	bool DecodeAmstradScreen!(byte[] content, int contentOffset, int width, int height, int mode, bool overscan)
+	{
+		switch (mode) {
+		case 0:
+			return DecodeAmstradMode0(content, contentOffset, width, height, RECOILResolution.Amstrad2x1, overscan);
+		case 1:
+			return DecodeAmstradMode1(content, contentOffset, width, height, RECOILResolution.Amstrad1x1, overscan);
+		case 2:
+			return DecodeAmstradMode2(content, contentOffset, width << 1, height, RECOILResolution.Amstrad1x2, overscan);
+		case 3:
+			SetSize(width, height, RECOILResolution.Amstrad1x1);
+			for (int y = 0; y < height; y += 2) {
+				int lineOffset = contentOffset + GetAmstradLineOffset(y, width >> 2, overscan);
+				DecodeAmstradMode1Line(content, lineOffset, y);
+				DecodeAmstradMode0Line(content, lineOffset + 0x800, y + 1);
+			}
+			return true;
+		case 4:
+			if (width != 320)
+				return false;
+			int yEgx = content[contentOffset + 0x37e5] - 0x8d;
+			if (yEgx >> 1 != 0)
+				return false;
+			SetSize(640, 400, RECOILResolution.Amstrad1x2);
+			for (int y = 0; y < 200; y++) {
+				int lineOffset = contentOffset + GetAmstradLineOffset(y, 80, false);
+				if (((y ^ yEgx) & 1) == 0)
+					DecodeAmstradMode2Line(content, lineOffset, y);
+				else {
+					// mode 1, stretched 2x2:
+					for (int x = 0; x < 320; x++) {
+						int offset = y * 1280 + (x << 1);
+						int b = content[lineOffset + (x >> 2)];
+						Pixels[offset + 641] = Pixels[offset + 640] = Pixels[offset + 1] = Pixels[offset] = ContentPalette[GetAmstradMode1Index(x, b)];
+					}
+				}
+			}
+			return true;
+		case 0x8c:
+			return DecodeAmstradMode0(content, contentOffset, width, height, RECOILResolution.AmstradPlus2x1, overscan);
+		case 0x8d:
+			return DecodeAmstradMode1(content, contentOffset, width, height, RECOILResolution.AmstradPlus1x1, overscan);
+		case 0x8e:
+			return DecodeAmstradMode2(content, contentOffset, width << 1, height, RECOILResolution.AmstradPlus1x2, overscan);
+		default:
+			return false;
+		}
+	}
+
 	bool DecodeAmstradScrPk!(byte[] content, int contentOffset, int contentLength, byte[]! unpacked, int width, int height)
 	{
 		 if (!UnpackConvImgCpc(content, contentOffset + 21, contentLength, unpacked, (width >> 2) * height))
@@ -6057,28 +6128,8 @@ public class RECOIL
 			return false;
 		bool overscan = width == 384;
 		int paletteOffset = overscan ? 0x600 : 0x17d0;
-		switch (unpacked[paletteOffset]) {
-		case 0:
-			return SetAmstradFirmwarePalette(unpacked, paletteOffset + 1, 16)
-				&& DecodeAmstradMode0(unpacked, 0, width, height, RECOILResolution.Amstrad2x1, overscan);
-		case 1:
-			return SetAmstradFirmwarePalette(unpacked, paletteOffset + 1, 4)
-				&& DecodeAmstradMode1(unpacked, 0, width, height, RECOILResolution.Amstrad1x1, overscan);
-		case 2:
-			return SetAmstradFirmwarePalette(unpacked, paletteOffset + 1, 2)
-				&& DecodeAmstradMode2(unpacked, 0, width << 1, height, RECOILResolution.Amstrad1x2, overscan);
-		case 0x8c:
-			return SetAmstradPlusPalette(unpacked, paletteOffset + 1, 16)
-				&& DecodeAmstradMode0(unpacked, 0, width, height, RECOILResolution.AmstradPlus2x1, overscan);
-		case 0x8d:
-			return SetAmstradPlusPalette(unpacked, paletteOffset + 1, 4)
-				&& DecodeAmstradMode1(unpacked, 0, width, height, RECOILResolution.AmstradPlus1x1, overscan);
-		case 0x8e:
-			return SetAmstradPlusPalette(unpacked, paletteOffset + 1, 2)
-				&& DecodeAmstradMode2(unpacked, 0, width << 1, height, RECOILResolution.AmstradPlus1x2, overscan);
-		default:
-			return false;
-		}
+		return SetAmstradPalette(unpacked, paletteOffset)
+			&& DecodeAmstradScreen(unpacked, 0, width, height, unpacked[paletteOffset], overscan);
 	}
 
 	static int Pack4Chars(string s)
@@ -6137,77 +6188,14 @@ public class RECOIL
 			break;
 		}
 
-		int mode = SetAmstradPalette(filename);
+		int mode = ReadAmstradPaletteFile(filename);
 		if (mode < 0) {
 			int paletteOffset = contentOffset + (width == 384 ? 0x600 : 0x17d0);
+			if (!SetAmstradPalette(content, paletteOffset))
+				return false;
 			mode = content[paletteOffset];
-			switch (mode) {
-			case 0:
-			case 3:
-				if (!SetAmstradFirmwarePalette(content, paletteOffset + 1, 16))
-					return false;
-				break;
-			case 1:
-			case 4:
-				if (!SetAmstradFirmwarePalette(content, paletteOffset + 1, 4))
-					return false;
-				break;
-			case 2:
-				if (!SetAmstradFirmwarePalette(content, paletteOffset + 1, 2))
-					return false;
-				break;
-			case 0x8c:
-				return SetAmstradPlusPalette(content, paletteOffset + 1, 16)
-					&& DecodeAmstradMode0(content, contentOffset, width, height, RECOILResolution.AmstradPlus2x1, overscan);
-			case 0x8d:
-				return SetAmstradPlusPalette(content, paletteOffset + 1, 4)
-					&& DecodeAmstradMode1(content, contentOffset, width, height, RECOILResolution.AmstradPlus1x1, overscan);
-			case 0x8e:
-				return SetAmstradPlusPalette(content, paletteOffset + 1, 2)
-					&& DecodeAmstradMode2(content, contentOffset, width << 1, height, RECOILResolution.AmstradPlus1x2, overscan);
-			default:
-				return false;
-			}
 		}
-		switch (mode) {
-		case 0:
-			return DecodeAmstradMode0(content, contentOffset, width, height, RECOILResolution.Amstrad2x1, overscan);
-		case 1:
-			return DecodeAmstradMode1(content, contentOffset, width, height, RECOILResolution.Amstrad1x1, overscan);
-		case 2:
-			return DecodeAmstradMode2(content, contentOffset, width << 1, height, RECOILResolution.Amstrad1x2, overscan);
-		case 3:
-			SetSize(width, height, RECOILResolution.Amstrad1x1);
-			for (int y = 0; y < height; y += 2) {
-				int lineOffset = contentOffset + GetAmstradLineOffset(y, width >> 2, overscan);
-				DecodeAmstradMode1Line(content, lineOffset, y);
-				DecodeAmstradMode0Line(content, lineOffset + 0x800, y + 1);
-			}
-			return true;
-		case 4:
-			if (width != 320)
-				return false;
-			int yEgx = content[contentOffset + 0x37e5] - 0x8d;
-			if (yEgx >> 1 != 0)
-				return false;
-			SetSize(640, 400, RECOILResolution.Amstrad1x2);
-			for (int y = 0; y < 200; y++) {
-				int lineOffset = contentOffset + GetAmstradLineOffset(y, 80, false);
-				if (((y ^ yEgx) & 1) == 0)
-					DecodeAmstradMode2Line(content, lineOffset, y);
-				else {
-					// mode 1, stretched 2x2:
-					for (int x = 0; x < 320; x++) {
-						int offset = y * 1280 + (x << 1);
-						int b = content[lineOffset + (x >> 2)];
-						Pixels[offset + 641] = Pixels[offset + 640] = Pixels[offset + 1] = Pixels[offset] = ContentPalette[GetAmstradMode1Index(x, b)];
-					}
-				}
-			}
-			return true;
-		default:
-			return false;
-		}
+		return DecodeAmstradScreen(content, contentOffset, width, height, mode, overscan);
 	}
 
 	bool DecodeWin!(string filename, byte[] content, int contentLength)
@@ -6230,7 +6218,7 @@ public class RECOIL
 			contentOffset = 0;
 		}
 
-		if (SetAmstradPalette(filename) != 0) // TODO: other modes
+		if (ReadAmstradPaletteFile(filename) != 0) // TODO: other modes
 			return false;
 
 		width >>= 1;
