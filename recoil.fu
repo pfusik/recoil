@@ -5873,6 +5873,7 @@ public class RECOIL
 
 	bool SetAmstradFirmwarePalette!(byte[] content, int contentOffset, int count)
 	{
+		int any = 0;
 		for (int i = 0; i < count; i++) {
 			int c = content[contentOffset + i];
 			if (c > 26) {
@@ -5883,10 +5884,11 @@ public class RECOIL
 				}
 				break;
 			}
+			any |= c;
 			const byte[3] triLevel = { 0, 0x80, 0xff };
 			ContentPalette[i] = triLevel[c / 3 % 3] << 16 | triLevel[c / 9] << 8 | triLevel[c % 3];
 		}
-		return true;
+		return any != 0;
 	}
 
 	int SetAmstradPlusPalette!(byte[] content, int contentOffset, int count)
