@@ -15251,6 +15251,8 @@ public class RECOIL
 		}
 
 		int contentOffset = Get32BigEndian(content, 0x42) == 0 ? 0x4e : 0x4e + 0x38; // skip DrawerData if present
+		if (contentLength < contentOffset + 0x14)
+			return false;
 		int width = content[contentOffset + 4] << 8 | content[contentOffset + 5];
 		int height = content[contentOffset + 6] << 8 | content[contentOffset + 7];
 		int bitplanes = content[contentOffset + 8] << 8 | content[contentOffset + 9];
