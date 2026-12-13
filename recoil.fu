@@ -6155,6 +6155,11 @@ public class RECOIL
 		int height = 200;
 		bool overscan = false;
 		switch (contentLength - contentOffset) {
+		case 0:
+		case 1:
+		case 2:
+		case 3:
+			return false;
 		case 15872:
 			width = 256;
 			height = 192;
