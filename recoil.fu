@@ -13971,9 +13971,10 @@ public class RECOIL
 			return false;
 
 		// palettes
-		BitStream() bitStream = { Content = content, ContentOffset = 12 + Get32BigEndian(content, 4) };
-		if (bitStream.ContentOffset < 12)
+		int contentOffset = Get32BigEndian(content, 4);
+		if (contentOffset < 0 || contentOffset > 0x7fffffff - 12)
 			return false;
+		BitStream() bitStream = { Content = content, ContentOffset = 12 + contentOffset };
 		bitStream.ContentLength = contentLength;
 		for (int unpackedOffset = 32000; unpackedOffset < 51104; ) {
 			int got = bitStream.ReadBits(14);
