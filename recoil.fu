@@ -8872,10 +8872,10 @@ public class RECOIL
 		int contentOffset = 0;
 		if (height == 200) {
 			for (int chunkLength = Get32LittleEndian(content, 0);;) {
-				if (chunkLength <= 0)
+				if (chunkLength <= 0 || chunkLength > 0x7fffffff - contentOffset)
 					return false;
 				contentOffset += chunkLength;
-				if (contentOffset < 0 || contentOffset > contentLength - 6415)
+				if (contentOffset > contentLength - 6415)
 					break;
 				chunkLength = Get32LittleEndian(content, contentOffset);
 				if (chunkLength == 6415 && content[contentOffset + 4] == 8
