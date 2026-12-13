@@ -9496,6 +9496,8 @@ public class RECOIL
 				if (hi >= 0x80) {
 					right = left;
 					bottom = content[contentOffset++];
+					if (bottom >= 100)
+						return false;
 				}
 				else {
 					right = content[contentOffset++];
