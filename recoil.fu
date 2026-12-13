@@ -14064,7 +14064,7 @@ public class RECOIL
 			return false;
 		}
 		bitmapLength -= 160;
-		if (bitmapLength <= 0 || bitmapLength % 160 != 0)
+		if (bitmapLength <= 0 || bitmapLength > MaxPixelsLength >> 1 || bitmapLength % 160 != 0)
 			return false;
 		int height = bitmapLength / 160;
 		byte[]# unpacked = new byte[height << 8];
