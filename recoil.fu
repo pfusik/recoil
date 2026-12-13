@@ -15064,9 +15064,9 @@ public class RECOIL
 			return false;
 		int width = content[8] << 8 | content[9];
 		int height = content[10] << 8 | content[11];
-		if (width <= 0 || height > MaxPixelsLength / width)
-			return false;
 		int bitplanes = content[13];
+		if (width <= 0 || height > MaxPixelsLength / width || height * bitplanes > 0x7fffffff / width)
+			return false;
 		int unpackedLength = (width + 15 >> 4 << 1) * height * bitplanes;
 		switch (content[15]) {
 		case 0:
