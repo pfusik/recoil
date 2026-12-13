@@ -12217,6 +12217,8 @@ public class RECOIL
 
 	bool DecodeXfl!(byte[] content, int contentLength)
 	{
+		if (contentLength < 3)
+			return false;
 		byte[16192] unpacked;
 		UifStream() rle = { Content = content, ContentOffset = contentLength, Escape = content[2] };
 		if (!rle.UnpackBackwards(unpacked, 0, 16191))
