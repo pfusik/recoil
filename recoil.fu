@@ -13922,9 +13922,10 @@ public class RECOIL
 			return false;
 
 		// palettes
-		int contentOffset = 12 + Get32BigEndian(content, 4);
-		if (contentOffset < 12)
+		int contentOffset = Get32BigEndian(content, 4);
+		if (contentOffset < 0 || contentOffset > 0x7fffffff - 12)
 			return false;
+		contentOffset += 12;
 		for (int unpackedOffset = 32000; unpackedOffset < 51104; ) {
 			if (contentOffset >= contentLength - 1)
 				return false;
