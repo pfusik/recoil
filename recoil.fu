@@ -13400,10 +13400,11 @@ public class RECOIL
 			return true;
 		case 1:
 			int packed1Length = Get32BigEndian(content, 0x62a);
-			if (packed1Length <= 0)
+			int packed2Length = Get32BigEndian(content, 0x62e);
+			if (packed1Length <= 0 || packed2Length <= 0)
 				return false;
 			int packed2Offset = 0x632 + packed1Length;
-			if (contentLength != packed2Offset + Get32BigEndian(content, 0x62e))
+			if (contentLength != packed2Offset + packed2Length)
 				return false;
 			byte[]# unpacked = new byte[bitmapLength];
 			if (!UnpackGrx(content, 0x632, packed2Offset, unpacked, 0, bitmapLength >> 1)
