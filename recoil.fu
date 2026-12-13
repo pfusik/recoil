@@ -15297,7 +15297,7 @@ public class RECOIL
 			int spriteHeight = content[contentOffset + 2] << 8 | content[contentOffset + 3];
 			int bitplanes = content[contentOffset + 5];
 			int bytesPerLine = spriteWidth >> 3;
-			int bitplaneLength = height * bytesPerLine;
+			int bitplaneLength = spriteHeight * bytesPerLine;
 			for (int y = 0; y < spriteHeight; y++) {
 				for (int x = 0; x < spriteWidth; x++)
 					Pixels[y * width + left + x] = ContentPalette[GetBitplanePixel(content, contentOffset + 10 + y * bytesPerLine + (x >> 3), x, bitplanes, bitplaneLength)];
