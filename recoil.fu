@@ -11735,7 +11735,12 @@ public class RECOIL
 		int mapWidth = content[16] | content[17] << 8;
 		int mapHeight = content[18] | content[19] << 8;
 		int tilesOffset = 20 + charCount * 9;
-		int tileColorsOffset = charex ? tilesOffset : tilesOffset + tileCount * (tileWidth * tileHeight << 1);
+		int tileColorsOffset = tilesOffset;
+		if (!charex) {
+			if (tileWidth * tileHeight > 0x3fffffff / tileCount)
+				return false;
+			tileColorsOffset += tileCount * (tileWidth * tileHeight << 1);
+		}
 		int mapOffset = colorMethod == 1 ? tileColorsOffset + tileCount : tileColorsOffset;
 		if (contentLength != mapOffset + (mapWidth * mapHeight << 1))
 			return false;
