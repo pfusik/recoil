@@ -5270,11 +5270,12 @@ public class RECOIL
 		int stride = width + 15 >> 4 << 1;
 		if (bitmapLength != height * stride)
 			return false;
-		int bitmapOffset = 20 + RECOIL.Get32LittleEndian(content, 16);
-		if (bitmapOffset < 20 || contentLength < bitmapOffset + bitmapLength)
+		int bitmapOffset = RECOIL.Get32LittleEndian(content, 16);
+		if (bitmapOffset < 0 || bitmapOffset > contentLength - bitmapLength - 20)
 			return false;
 		if (!SetSize(width, height, RECOILResolution.Psion31x1))
 			return false;
+		bitmapOffset += 20;
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
 				// low bit first
