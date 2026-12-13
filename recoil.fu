@@ -16018,7 +16018,7 @@ public class RECOIL
 					ctbl.Colors = 16;
 					multiPalette = ctbl;
 				}
-				else if (chunkLength == 2 + (height >> 1 << 5)) {
+				else if (chunkLength == 2 + (height + 1 >> 1 << 5)) {
 					sham.Content = content;
 					sham.ContentOffset = contentOffset + 10;
 					multiPalette = sham;
