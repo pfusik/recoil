@@ -2350,7 +2350,7 @@ class Lz4Stream : Stream
 
 	internal bool Copy!(int count)
 	{
-		if (UnpackedOffset + count > UnpackedLength
+		if (count > UnpackedLength - UnpackedOffset
 		 || !ReadBytes(Unpacked, UnpackedOffset, count))
 			return false;
 		UnpackedOffset += count;
