@@ -11638,8 +11638,7 @@ public class RECOIL
 		int frameColumns = 0;
 		while (contentOffset + 8 <= contentLength) {
 			int chunkLength = Get32LittleEndian(content, contentOffset + 4);
-			int nextChunkOffset = contentOffset + 8 + chunkLength;
-			if (nextChunkOffset < 0 || nextChunkOffset > contentLength)
+			if (chunkLength < 0 || chunkLength > contentLength - contentOffset - 8)
 				return false;
 			if (IsStringAt(content, contentOffset, "FRMT") && chunkLength == 12) {
 				matrixRows = content[contentOffset + 8];
@@ -11673,7 +11672,7 @@ public class RECOIL
 			}
 			else if (!IsStringAt(content, contentOffset, "META"))
 				return false;
-			contentOffset = nextChunkOffset;
+			contentOffset = contentOffset + 8 + chunkLength;
 		}
 		return false;
 	}
