@@ -13835,14 +13835,10 @@ public class RECOIL
 				if (distance == 0)
 					return false;
 				count = stream.ReadCount(token & 0xf);
-				if (count < 0)
+				if (count < 0 || count > unpackedLength - stream.UnpackedOffset - 4
+				 || !CopyPrevious(unpacked, stream.UnpackedOffset, distance, count + 4))
 					return false;
-				count += 4;
-				int nextOffset = stream.UnpackedOffset + count;
-				if (nextOffset > unpackedLength
-				 || !CopyPrevious(unpacked, stream.UnpackedOffset, distance, count))
-					return false;
-				stream.UnpackedOffset = nextOffset;
+				stream.UnpackedOffset = stream.UnpackedOffset + count + 4;
 			}
 
 			if ((content[4] & 0x10) != 0)
