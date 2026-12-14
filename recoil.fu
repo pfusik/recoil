@@ -8183,13 +8183,13 @@ public class RECOIL
 
 	bool DecodeScc!(string filename, byte[] content, int contentLength)
 	{
+		byte[54279] unpacked = 0;
 		int height;
 		if (IsMsx256Lines(content, contentLength))
 			height = 256;
 		else if (contentLength >= 49159 && content[0] == 0xfe && GetMsxHeader(content) == 0xbfff)
 			height = 192;
 		else {
-			byte[54279] unpacked = 0;
 			byte[]? source = UnpackSr(content, contentLength, unpacked);
 			if (source == null)
 				return false;
