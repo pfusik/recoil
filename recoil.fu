@@ -6223,7 +6223,7 @@ public class RECOIL
 		if (contentLength < 6)
 			return false;
 		int width = content[contentLength - 4] | content[contentLength - 3] << 8;
-		if (width == 0 || width > 640)
+		if (width < 2 || width > 640)
 			return false;
 		int height = content[contentLength - 2];
 		if (height == 0 || height > 200)
@@ -6241,8 +6241,7 @@ public class RECOIL
 		if (ReadAmstradPaletteFile(filename) != 0) // TODO: other modes
 			return false;
 
-		width >>= 1;
-		SetSize(width, height, RECOILResolution.Amstrad2x1);
+		SetSize(width >> 1, height, RECOILResolution.Amstrad2x1);
 		for (int y = 0; y < height; y++)
 			DecodeAmstradMode0Line(content, contentOffset + y * bytesPerLine, y);
 		return true;
