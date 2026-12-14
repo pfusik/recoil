@@ -9761,9 +9761,13 @@ public class RECOIL
 				if (width < Width)
 					width = Width;
 				if (sameSizeImages > 0) {
+					if (height > MaxPixelsLength / sameSizeImages)
+						return false;
 					height *= sameSizeImages;
 					sameSizeImages = 0;
 				}
+				if (height > MaxPixelsLength - Height)
+					return false;
 				height += Height;
 			}
 		} while (stream.FindImage());
@@ -9777,6 +9781,8 @@ public class RECOIL
 		case 0:
 			break;
 		default:
+			if (height > MaxPixelsLength / sameSizeImages)
+				return false;
 			height *= sameSizeImages;
 			break;
 		}
