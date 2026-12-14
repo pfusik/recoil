@@ -8046,7 +8046,8 @@ public class RECOIL
 		}
 		SetSc8Palette();
 		if (!DecodeMsxSc(filename, content, 7, "S18", "s18", height, 8)
-		 && contentLength == 64167) {
+		 && contentLength == 64167
+		 && content[0] == 0xfe) {
 			const byte[32] spritePalette = {
 				0x00, 0,
 				0x02, 0,
