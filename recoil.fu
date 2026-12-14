@@ -8350,6 +8350,8 @@ public class RECOIL
 			}
 			break;
 		case 16:
+			if (content[7] != 0)
+				return false;
 			break;
 		default:
 			return false;
