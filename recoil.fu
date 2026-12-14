@@ -14168,7 +14168,7 @@ public class RECOIL
 		if (!rle.UnpackPcs(unpacked1))
 			return false;
 		if (content[4] == 0) {
-			SetSize(320, 199, IsStePalette(unpacked1, 32000, 9616) ? RECOILResolution.Ste1x1 : RECOILResolution.St1x1);
+			SetSize(320, 199, IsStePalette(unpacked1, 32000, 9568) ? RECOILResolution.Ste1x1 : RECOILResolution.St1x1);
 			DecodePcsScreen(unpacked1, 0);
 			return true;
 		}
@@ -14184,7 +14184,7 @@ public class RECOIL
 			for (int i = 32000; i < PcsStream.UnpackedLength; i++)
 				unpacked2[i] ^= unpacked1[i];
 		}
-		SetSize(320, 199, IsStePalette(unpacked1, 32000, 9616) || IsStePalette(unpacked2, 32000, 9616) ? RECOILResolution.Ste1x1 : RECOILResolution.St1x1, 2);
+		SetSize(320, 199, IsStePalette(unpacked1, 32000, 9568) || IsStePalette(unpacked2, 32000, 9568) ? RECOILResolution.Ste1x1 : RECOILResolution.St1x1, 2);
 		DecodePcsScreen(unpacked1, 0);
 		DecodePcsScreen(unpacked2, 320 * 199);
 		return ApplyBlend();
