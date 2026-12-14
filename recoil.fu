@@ -14078,7 +14078,7 @@ public class RECOIL
 
 		// unpack palette
 		if (content[5] == 0) {
-			if (paletteLength != height * 96)
+			if (paletteLength != height * 96 || paletteOffset + paletteLength > contentLength)
 				return false;
 			content.CopyTo(paletteOffset, unpacked, bitmapLength, paletteLength);
 		}
