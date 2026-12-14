@@ -9676,8 +9676,11 @@ public class RECOIL
 		ContentPalette.Fill(0);
 		for (int i = 0; i <= lastColor; i++) {
 			int j = 0;
-			if (mode > 0)
+			if (mode > 0) {
 				j = stream.ReadBits(7);
+				if (j < 0)
+					return -1;
+			}
 			int c = stream.ReadBits(10);
 			if (c < 0 || c >= 9 * 9 * 9)
 				return -1;
