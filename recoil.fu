@@ -9453,8 +9453,7 @@ public class RECOIL
 	{
 		SetSize(640, 400, RECOILResolution.Pc88Va1x1);
 		const int blank = 1;
-		for (int i = 0; i < 640 * 400; i += 4)
-			Pixels[i] = blank;
+		Pixels.Fill(blank, 0, 640 * 400);
 		int mode = 0;
 		for (int contentOffset = 0; contentOffset < contentLength; ) {
 			int b = content[contentOffset++];
