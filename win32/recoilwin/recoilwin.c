@@ -256,17 +256,22 @@ static bool Repaint(bool fit_to_desktop)
 
 static void ToggleFullscreen(void)
 {
+	static RECT windowed_rect;
 	if (fullscreen) {
 		ShowCursor(TRUE);
 		ShowStatusBar(status_bar);
 		SetWindowLong(hWnd, GWL_STYLE, WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX);
 		SetMenu(hWnd, hMenu);
+		// Repaint resizes the window only if there is a picture
+		MoveWindow(hWnd, windowed_rect.left, windowed_rect.top,
+			windowed_rect.right - windowed_rect.left, windowed_rect.bottom - windowed_rect.top, TRUE);
 		fullscreen = false;
 	}
 	else {
 		HMONITOR hMon = MonitorFromWindow(hWnd, MONITOR_DEFAULTTONEAREST);
 		MONITORINFO mi = { sizeof(MONITORINFO) };
 		if (GetMonitorInfo(hMon, &mi)) {
+			GetWindowRect(hWnd, &windowed_rect);
 			ShowCursor(FALSE);
 			ShowStatusBar(false);
 			SetWindowLong(hWnd, GWL_STYLE, WS_VISIBLE | WS_POPUP);
@@ -642,13 +647,14 @@ static LRESULT CALLBACK MainWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM l
 			SetMenuCheck(IDM_SKIPFILES, skip_files);
 			break;
 		case IDM_SAVEAS:
-			SelectAndSaveImage();
+			if (image_loaded)
+				SelectAndSaveImage();
 			break;
 		case IDM_EXIT:
 			PostQuitMessage(0);
 			break;
 		case IDM_COPY:
-			if (OpenClipboard(hWnd)) {
+			if (image_loaded && OpenClipboard(hWnd)) {
 				void *p = (void *) GlobalAlloc(GMEM_FIXED, bitmap->bmiHeader.biSizeImage);
 				if (p != NULL) {
 					memcpy(p, bitmap, bitmap->bmiHeader.biSizeImage);
