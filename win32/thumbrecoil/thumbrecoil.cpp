@@ -1,6 +1,6 @@
 // thumbrecoil.cpp - Windows thumbnail provider for RECOIL
 //
-// Copyright (C) 2011-2022 Piotr Fusik
+// Copyright (C) 2011-2026 Piotr Fusik
 // SPDX-License-Identifier: MIT
 //
 // This file is part of RECOIL (Retro Computer Image Library),
@@ -249,6 +249,7 @@ public:
 		}
 		hr = m_pstream->Read(content, contentLen, reinterpret_cast<ULONG *>(&contentLen));
 		if (FAILED(hr)) {
+			free(content);
 			CoTaskMemFree(statstg.pwcsName);
 			return hr;
 		}
