@@ -16643,7 +16643,8 @@ public class RECOIL
 		if (contentSize > 4804 || contentSize % 40 != 4)
 			return false;
 		int height = contentSize / 40;
-		SetSize(320, height * 2, RECOILResolution.Xe2x2);
+		if (!SetSize(320, height << 1, RECOILResolution.Xe2x2))
+			return false;
 		byte[320 * 240] frame;
 		SetBakPF012(content, contentOffset + contentSize - 4, 1);
 		DecodeAtari8Gr7(content, contentOffset, frame, 0, height);
