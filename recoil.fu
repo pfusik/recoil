@@ -13193,6 +13193,8 @@ public class RECOIL
 		}
 		int bitmapLength = 32000 << doubleHeight;
 		int mode = flags >> 4 & 3;
+		if (mode == 3)
+			return false;
 		if (flags >= 0x80) {
 			byte[64000] unpacked;
 			ScStream() rle = { Content = content, ContentOffset = 128, ContentLength = contentLength };
