@@ -17350,20 +17350,20 @@ public class RECOIL
 		return ApplyAtari8Palette(frame);
 	}
 
-	static bool GetSprEdPixel(byte[] content, int bitmapOffset, int bitmapStride, int x)
+	static bool GetSprEdPixel(byte[] content, int bitmapOffset, int missileOffset, int x)
 	{
 		if (x < 0 || x >= 10)
 			return false;
 		int grafp = content[bitmapOffset] << 2;
 		if ((content[0x0a] & 1) != 0)
-			grafp |= content[bitmapOffset + 4 * bitmapStride] & 3;
+			grafp |= content[bitmapOffset + missileOffset] & 3;
 		return (grafp >> (9 - x) & 1) != 0;
 	}
 
-	static int GetSprEdPair(byte[] content, int bitmapOffset, int bitmapStride, int colorOffset, int colorStride, int x, int gap01)
+	static int GetSprEdPair(byte[] content, int bitmapOffset, int bitmapStride, int missileOffset, int colorOffset, int colorStride, int x, int gap01)
 	{
-		bool p1 = GetSprEdPixel(content, bitmapOffset + bitmapStride, bitmapStride, x - gap01);
-		if (GetSprEdPixel(content, bitmapOffset, bitmapStride, x)) {
+		bool p1 = GetSprEdPixel(content, bitmapOffset + bitmapStride, missileOffset, x - gap01);
+		if (GetSprEdPixel(content, bitmapOffset, missileOffset, x)) {
 			int c = content[colorOffset];
 			if (p1)
 				c |= content[colorOffset + colorStride];
@@ -17425,9 +17425,9 @@ public class RECOIL
 					colorStride = bitmapStride;
 				}
 				int bitmapOffset = 0x13 + players * frames + frame * height + y;
-				int c = GetSprEdPair(content, bitmapOffset, bitmapStride, colorOffset, colorStride, h, gap01);
+				int c = GetSprEdPair(content, bitmapOffset, bitmapStride, players * bitmapStride, colorOffset, colorStride, h, gap01);
 				if (c < 0 && players == 4)
-					c = GetSprEdPair(content, bitmapOffset + 2 * bitmapStride, bitmapStride, colorOffset + 2 * colorStride, colorStride, h - gap02, gap23);
+					c = GetSprEdPair(content, bitmapOffset + 2 * bitmapStride, bitmapStride, players * bitmapStride, colorOffset + 2 * colorStride, colorStride, h - gap02, gap23);
 				if (c < 0)
 					c = content[dli ? colorOffset - bitmapStride : 6];
 				c = Atari8Palette[c & 0xfe];
