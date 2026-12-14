@@ -3087,6 +3087,8 @@ class PiStream : BitStream
 					position = width << 1;
 					break;
 				case 3:
+					if (width == 1)
+						return false;
 					position = width - 1;
 					break;
 				case 4:
