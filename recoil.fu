@@ -17281,8 +17281,9 @@ public class RECOIL
 			return false;
 
 		// Unfortunately the information whether sprites are multi-color is not saved in the file.
-		// We choose multi because there are three multi examples vs one mono.
-		const bool multi = true;
+		// With 1 or 3 sprites, we know it's mono.
+		// With 2 or 4, we choose multi because there are three multi examples vs one mono.
+		bool multi = (sprites & 1) == 0;
 		if (multi)
 			totalShapes >>= 1;
 		// 16 shapes per row * (8 pixels + 2 pixels gap) = 160 pixels wide
