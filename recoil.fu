@@ -20544,6 +20544,8 @@ public class RECOIL
 				if (s.ReadByte() != '\n')
 					return false;
 				height += 240;
+				if (height > MaxPixelsLength / 336)
+					return false;
 				break;
 			case '/':
 			case ':':
