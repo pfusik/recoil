@@ -14022,7 +14022,8 @@ public class RECOIL
 		if (paletteOffset == 0x18020 && unpackedLength == 0x25fa0)
 			return DecodeSpuVariable(unpacked, 597, 160, 0x17fc0, false);
 		int height = (unpackedLength - paletteOffset) / 96;
-		return paletteOffset >= 320 + height * 160
+		return height < MaxPixelsLength / 320
+			&& paletteOffset >= 320 + height * 160
 			&& DecodeSpuVariable(unpacked, height, 320, paletteOffset, false);
 	}
 
