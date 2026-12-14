@@ -19818,7 +19818,7 @@ public class RECOIL
 			int brushShape = brushes[brush * 16 + y];
 			for (int x = 0; x < 8 && x1 + x < 160; x++) {
 				if ((brushShape >> (7 - x) & 1) != 0)
-					PlotSpcPattern(pixels, x, y, pattern);
+					PlotSpcPattern(pixels, x1 + x, y1 + y, pattern);
 			}
 		}
 	}
