@@ -4966,10 +4966,11 @@ public class RECOIL
 	{
 		if (distance > unpackedOffset)
 			return false;
-		do {
+		while (count > 0) {
 			unpacked[unpackedOffset] = unpacked[unpackedOffset - distance];
 			unpackedOffset++;
-		} while (--count > 0);
+			count--;
+		}
 		return true;
 	}
 
