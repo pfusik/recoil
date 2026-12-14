@@ -18883,22 +18883,29 @@ public class RECOIL
 
 	bool DecodeEnvisionPC!(byte[] content, int contentLength)
 	{
-		if (contentLength < 10 + 1 + 1024 || content[2] >= 0x80) // protect against columns*rows overflow
+		if (contentLength < 10 + 1 + 1024)
 			return false;
 		int columns = content[1] | content[2] << 8;
 		int rows = content[3] | content[4] << 8;
+		if (columns == 0 || rows > MaxPixelsLength / 64 / columns)
+			return false;
 		int contentOffset = 10 + columns * rows + 1024;
 		while (contentOffset < contentLength) {
 			switch (content[contentOffset++]) {
 			case 0:
 				break;
 			case 1:
-				if (contentOffset + 6 >= contentLength
-				 || content[contentOffset + 1] >= 5 || content[contentOffset + 3] >= 5 || content[contentOffset + 5] >= 5) // protect against int overflow
+				if (contentOffset + 6 >= contentLength)
 					return false;
-				contentOffset += (content[contentOffset] + (content[contentOffset + 1] << 8))
-					* (content[contentOffset + 2] + (content[contentOffset + 3] << 8))
-					* (content[contentOffset + 4] + (content[contentOffset + 5] << 8) + 1);
+				int tileWidth = content[contentOffset] | content[contentOffset + 1] << 8;
+				int tileHeight = content[contentOffset + 2] | content[contentOffset + 3] << 8;
+				int tileCount = (content[contentOffset + 4] | content[contentOffset + 5] << 8) + 1;
+				if (tileWidth != 0 && tileHeight > MaxPixelsLength / tileWidth)
+					return false;
+				int tileSize = tileWidth * tileHeight;
+				if (tileSize > MaxPixelsLength / tileCount)
+					return false;
+				contentOffset += tileCount * tileSize;
 				break;
 			case 2:
 				contentOffset += columns * rows;
