@@ -1,6 +1,6 @@
 // recoilmagick.c - RECOIL coder for ImageMagick
 //
-// Copyright (C) 2009-2021 Piotr Fusik
+// Copyright (C) 2009-2026 Piotr Fusik
 // SPDX-License-Identifier: MIT
 //
 // This file is part of RECOIL (Retro Computer Image Library),
@@ -115,7 +115,7 @@ static Image *ReadRECOILImage(const ImageInfo *image_info, ExceptionInfo *except
 		image->resolution.y = RECOIL_GetYPixelsPerInch(recoil);
 #else
 		image->x_resolution = x_dpi;
-		image->x_resolution = RECOIL_GetYPixelsPerInch(recoil);
+		image->y_resolution = RECOIL_GetYPixelsPerInch(recoil);
 #endif
 	}
 
