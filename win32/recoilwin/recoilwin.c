@@ -739,7 +739,8 @@ static LRESULT CALLBACK MainWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM l
 	case WM_COPYDATA:
 		{
 			PCOPYDATASTRUCT pcds = (PCOPYDATASTRUCT) lParam;
-			if (pcds->dwData == 'O' && pcds->cbData <= sizeof(image_filename)) {
+			if (pcds->dwData == 'O' && pcds->cbData >= sizeof(_TCHAR) && pcds->cbData <= sizeof(image_filename)
+			 && ((LPCTSTR) pcds->lpData)[pcds->cbData / sizeof(_TCHAR) - 1] == '\0') {
 				memcpy(image_filename, pcds->lpData, pcds->cbData);
 				OpenImage(true);
 			}
