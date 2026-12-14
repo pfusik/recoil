@@ -15359,12 +15359,14 @@ public class RECOIL
 		if (bitplanes == 0 || bitplanes > 5
 		 || !SetSize(width << 3, height, RECOILResolution.Amiga1x1))
 			return false;
-		int rleOffset = 0x6e + Get32BigEndian(content, 0x7e);
-		if (rleOffset < 0 || rleOffset >= contentLength)
+		int rleOffset = Get32BigEndian(content, 0x7e);
+		if (rleOffset < 0 || rleOffset >= contentLength - 0x6e)
 			return false;
-		int pointsOffset = 0x6e + Get32BigEndian(content, 0x82);
-		if (pointsOffset < 0)
+		rleOffset += 0x6e;
+		int pointsOffset = Get32BigEndian(content, 0x82);
+		if (pointsOffset < 0 || pointsOffset >= contentLength - 0x6e)
 			return false;
+		pointsOffset += 0x6e;
 		byte[]# unpacked = new byte[bitplanes * width * height];
 		int picOffset = 0x87;
 		byte pic = content[0x86];
