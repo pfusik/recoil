@@ -3077,6 +3077,8 @@ class PiStream : BitStream
 				lastPosition = position;
 				switch (position) {
 				case 0:
+					if (indexesLength == 1)
+						return false;
 					position = indexesOffset == 0 ? 0 : indexesOffset - 2;
 					position = Indexes[position] == Indexes[position + 1] ? 2 : 4;
 					break;
