@@ -15877,7 +15877,7 @@ public class RECOIL
 				// Amiga Hold-And-Modify
 				DecodeHam(unpacked, width, height, bitplanes, multiPalette);
 			}
-			else if (width >= 400
+			else if (width >= 400 && (width & 1) == 0
 				&& (resolution == RECOILResolution.Amiga1x2 || resolution == RECOILResolution.Amiga1x1)
 				&& bitplanes == 4
 				&& multiPalette == null
