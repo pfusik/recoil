@@ -18048,7 +18048,7 @@ public class RECOIL
 			return ApplyAtari8Palette(frame1);
 		case 0xcf: // GR. 11
 			SetSize(width, height, RECOILResolution.Xe4x1);
-			DecodeAtari8Gr11(content, 0, frame1, 0, width, height);
+			DecodeAtari8Gr11(unpacked, 0, frame1, 0, width, height);
 			return ApplyAtari8Palette(frame1);
 		case 0x1e: // GR. 15 blend with one palette
 			SetSize(width, height, RECOILResolution.Xe2x1);
