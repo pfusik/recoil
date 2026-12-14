@@ -1,6 +1,6 @@
 // Viewer.java - RECOIL for Android
 //
-// Copyright (C) 2013-2025 Piotr Fusik
+// Copyright (C) 2013-2026 Piotr Fusik
 // SPDX-License-Identifier: MIT
 //
 // This file is part of RECOIL (Retro Computer Image Library),
@@ -124,6 +124,8 @@ public class Viewer extends Activity implements AdapterView.OnItemSelectedListen
 				ZipInputStream zis = new ZipInputStream(is);
 				is = zis;
 				fileLength = ZipRECOIL.seekTo(zis, filename);
+				if (fileLength < 0)
+					throw new IOException("Unknown file length");
 				recoil = new ZipRECOIL(this, this.uri);
 			}
 			else
