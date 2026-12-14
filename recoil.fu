@@ -7811,7 +7811,7 @@ public class RECOIL
 	bool DecodeMsxSc!(string? filename, byte[] content, int contentOffset, string upperExt, string lowerExt, int height, int mode)
 	{
 		if (filename != null) {
-			byte[54279] interlace;
+			byte[65543] interlace;
 			int interlaceLength = 7 + (height << (mode <= 6 ? 7 : 8));
 			if (ReadCompanionFile(filename, upperExt, lowerExt, interlace, interlaceLength) == interlaceLength
 			 && interlace[0] == 0xfe
