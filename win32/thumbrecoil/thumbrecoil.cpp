@@ -351,7 +351,8 @@ static bool RegisterCLSID(HKEY hk1, LPCSTR subkey)
 STDAPI __declspec(dllexport) DllRegisterServer()
 {
 	char szModulePath[MAX_PATH];
-	if (GetModuleFileName(g_hDll, szModulePath, MAX_PATH) == 0)
+	DWORD len = GetModuleFileName(g_hDll, szModulePath, MAX_PATH);
+	if (len == 0 || len >= MAX_PATH)
 		return E_FAIL;
 	HKEY hk1;
 	if (!MyRegCreateKey(HKEY_CLASSES_ROOT, "CLSID\\" CLSID_RECOILThumbProvider_str, &hk1))
