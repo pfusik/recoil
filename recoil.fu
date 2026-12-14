@@ -6332,9 +6332,10 @@ public class RECOIL
 				else if (chunkHeight != rowHeight)
 					return false; // chunks in row must be of same height
 				chunkLeft += chunkWidth;
-				contentOffset += chunkHeight * chunkStride;
-				if (contentOffset > contentLength)
+				int chunkLength = chunkHeight * chunkStride;
+				if (chunkLength > contentLength - contentOffset)
 					return false;
+				contentOffset += chunkLength;
 			}
 		}
 		if (width == 0)
