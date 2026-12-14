@@ -15190,6 +15190,7 @@ public class RECOIL
 		case 4:
 			if (!SetSize(width, height, RECOILResolution.Falcon1x1))
 				return false;
+			ContentPalette.Fill(0);
 			SetStVdiPalette(content, 14, 1 << depth, depth);
 			break;
 		default:
