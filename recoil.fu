@@ -6325,6 +6325,8 @@ public class RECOIL
 				}
 				else
 					return false;
+				if (chunkWidth == 0)
+					return false;
 				if (chunkLeft == 0)
 					height += rowHeight = chunkHeight; // first chunk in row
 				else if (chunkHeight != rowHeight)
