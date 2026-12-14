@@ -17508,7 +17508,7 @@ public class RECOIL
 			return false;
 		int contentStride = content[6];
 		int height = content[7];
-		if (contentStride == 0 || contentStride > 320
+		if (contentStride == 0 || contentStride > 40
 		 || height == 0 || height > 239
 		 || 18 + contentStride * height * 2 != contentLength)
 			return false;
