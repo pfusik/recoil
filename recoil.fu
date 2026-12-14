@@ -20967,7 +20967,8 @@ public class RECOIL
 			return false;
 		int width = columns << 3;
 		int height = rows << 3;
-		SetSize(width, height, resolution);
+		if (!SetSize(width, height, resolution))
+			return false;
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
 				int offset = contentOffset + ((y >> 3) * columns + (x >> 3)) * 12;
