@@ -1,5 +1,5 @@
 Name: recoil
-Version: 7.0.0
+Version: 7.0.1
 Release: 1
 Summary: Viewer of retro computer image files
 License: MIT
@@ -82,6 +82,9 @@ make PREFIX=%{buildroot}%{_prefix} libdir=%{buildroot}%{_libdir} BUILDING_PACKAG
 /usr/bin/update-mime-database %{_datadir}/mime &> /dev/null || :
 
 %changelog
+* Tue Dec 15 2026 Piotr Fusik <fox@scene.pl>
+- 7.0.1-1
+
 * Tue Oct 20 2026 Piotr Fusik <fox@scene.pl>
 - 7.0.0-1
 

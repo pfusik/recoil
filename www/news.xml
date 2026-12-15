@@ -1,4 +1,17 @@
 ﻿<page title="News">
+	<release project="RECOIL" version="7.0.1" date="2026-12-15">
+		<ul>
+			<li>Pixel Aspect Ratio implemented for Amstrad CPC, Apple II PAL, MSX PAL, SAM Coupe, Tandy 1000, TRS-80 Color Computer</li>
+			<li>Amstrad CPC: more variants of SCR</li>
+			<li>Amstrad plus: a new platform</li>
+			<li>Atari 8-bit: fixed GRAPHICS 11 in RIP, brush position in SPC</li>
+			<li>Security fixes against malicious files</li>
+			<li>RECOILWin: fixed issues with a decoding error in fullscreen mode</li>
+			<li>Fixed DPI in ImageMagick 6</li>
+			<li>Moved downloads to GitHub.com</li>
+		</ul>
+	</release>
+
 	<release project="RECOIL" version="7.0.0" date="2026-10-20">
 		<p>Changed the license to MIT, which is more permissive than the previous GPL 2+.</p>
 		<ul title="New formats">
